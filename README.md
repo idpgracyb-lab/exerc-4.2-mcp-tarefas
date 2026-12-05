@@ -34,6 +34,21 @@ Exercício 4.1 e expõe duas *tools* para agentes de IA:
 > O `requirements.txt` fixa `mcp<2`: na versão 2.x do SDK o `FastMCP` foi
 > renomeado para `MCPServer`, e este código usa a API da 1.x.
 
+## Reflexão: o que o MCP escondeu?
+
+O MCP tornou irrelevante para quem chama **todo o detalhe HTTP da API**
+(URL `localhost:8000`, rotas, verbos `POST`/`GET`, cabeçalhos, corpo JSON e
+códigos de status): o agente só precisa saber que existe uma tool
+`criar_tarefa(titulo)`, e a API continua sendo a fonte do dado.
+
+## Aprendizado durante a implementação
+
+Com o retorno anotado só como `list`, o SDK 1.x não gera esquema de saída e
+envia **cada item da lista num bloco de texto separado**. Com uma única
+tarefa, o cliente recebia um objeto em vez de uma lista. A correção foi anotar
+`listar_tarefas() -> list[dict]` (o SDK passa a devolver `structuredContent`
+com a lista inteira) e deixar o cliente sempre montar uma lista para essa tool.
+
 ## Validação
 
 ```bash

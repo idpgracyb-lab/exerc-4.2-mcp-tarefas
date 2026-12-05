@@ -15,7 +15,7 @@ def criar_tarefa(titulo: str) -> dict:
 
 
 @mcp.tool()
-def listar_tarefas() -> list:
+def listar_tarefas() -> list[dict]:
     """Lista todas as tarefas cadastradas na API."""
     resp = httpx.get(f"{API}/tarefas", timeout=10)
     resp.raise_for_status()

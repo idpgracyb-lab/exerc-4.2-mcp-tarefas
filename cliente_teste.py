@@ -10,8 +10,11 @@ from mcp.client.stdio import stdio_client
 SERVIDOR = Path(__file__).resolve().parent / "servidor_mcp.py"
 
 
-def extrair(resultado):
-    """Converte o CallToolResult no valor Python que a tool devolveu."""
+def extrair(resultado, lista: bool = False):
+    """Converte o CallToolResult no valor Python que a tool devolveu.
+
+    lista=True indica que a tool devolve uma lista (mesmo que tenha 1 item).
+    """
     if resultado.isError:
         raise RuntimeError(f"tool falhou: {resultado.content}")
 
@@ -23,9 +26,14 @@ def extrair(resultado):
             return estruturado["result"]
         return estruturado
 
-    # Plano B: parsear o texto. Uma lista pode vir como vários blocos de texto.
+    # Plano B: parsear o texto. Sem esquema de saída, o SDK 1.x manda
+    # cada item de uma lista num bloco de texto separado.
     valores = [json.loads(c.text) for c in resultado.content if c.type == "text"]
-    return valores[0] if len(valores) == 1 else valores
+    if lista:
+        if len(valores) == 1 and isinstance(valores[0], list):
+            return valores[0]
+        return valores
+    return valores[0]
 
 
 async def main() -> dict:
@@ -44,7 +52,7 @@ async def main() -> dict:
             return {
                 "tools": nomes,
                 "criar_resultado": extrair(criar),
-                "listar_resultado": extrair(listar),
+                "listar_resultado": extrair(listar, lista=True),
             }
 
 
