@@ -1,6 +1,7 @@
 # cliente_teste.py
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -39,21 +40,24 @@ def extrair(resultado, lista: bool = False):
 async def main() -> dict:
     # sys.executable = o mesmo Python que está rodando este script.
     params = StdioServerParameters(command=sys.executable, args=[str(SERVIDOR)])
-    async with stdio_client(params) as (read, write):
-        async with ClientSession(read, write) as session:
-            await session.initialize()
+    # O autograder junta stderr ao stdout: o stderr do servidor vai para o
+    # "lixo" (os.devnull) para a saída ser só o envelope JSON.
+    with open(os.devnull, "w") as silencio:
+        async with stdio_client(params, errlog=silencio) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
 
-            tools = await session.list_tools()
-            nomes = [t.name for t in tools.tools]
+                tools = await session.list_tools()
+                nomes = [t.name for t in tools.tools]
 
-            criar = await session.call_tool("criar_tarefa", {"titulo": "tarefa via mcp"})
-            listar = await session.call_tool("listar_tarefas", {})
+                criar = await session.call_tool("criar_tarefa", {"titulo": "tarefa via mcp"})
+                listar = await session.call_tool("listar_tarefas", {})
 
-            return {
-                "tools": nomes,
-                "criar_resultado": extrair(criar),
-                "listar_resultado": extrair(listar, lista=True),
-            }
+                return {
+                    "tools": nomes,
+                    "criar_resultado": extrair(criar),
+                    "listar_resultado": extrair(listar, lista=True),
+                }
 
 
 if __name__ == "__main__":

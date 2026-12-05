@@ -3,7 +3,8 @@ import httpx
 from mcp.server.fastmcp import FastMCP
 
 API = "http://localhost:8000"
-mcp = FastMCP("tarefas-mcp")
+# log_level="WARNING": sem logs informativos (do MCP e do httpx) no stderr.
+mcp = FastMCP("tarefas-mcp", log_level="WARNING")
 
 
 @mcp.tool()
